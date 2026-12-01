@@ -1,0 +1,6 @@
+{
+  "name": "Book Balance (북밸런스)",
+  "description": "Gemini AI와 YES24 도서 데이터를 결합한 개인 맞춤형 독서 취향 분석 및 도서 추천 서비스",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

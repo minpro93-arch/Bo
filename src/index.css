@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-cream: #fbf8f3;
+    --bg-linen: #f4efe6;
+    --bg-paper: #fffdf9;
+    --ink-walnut: #3a2e26;
+    --ink-umber: #6e5d52;
+    --accent-sage: #4a6352;
+    --accent-sage-hover: #3a5041;
+    --accent-sage-soft: #eef2ee;
+    --hairline: rgba(58, 46, 38, 0.12);
+  }
+
+  html {
+    background-color: var(--bg-cream);
+    color: var(--ink-walnut);
+    font-family: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    color: var(--ink-walnut);
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: 'Noto Serif KR', Georgia, serif;
+    text-wrap: balance;
+  }
+
+  .font-tabular {
+    font-family: 'JetBrains Mono', 'IBM Plex Sans KR', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Smooth horizontal/vertical snap wheel for age selector */
+.dial-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.dial-scroll::-webkit-scrollbar-thumb {
+  background: rgba(58, 46, 38, 0.22);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

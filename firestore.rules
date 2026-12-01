@@ -1,0 +1,188 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function userExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['displayName', 'email', 'profileImage', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'email', 'profileImage', 'createdAt', 'updatedAt'])
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.profileImage is string && data.profileImage.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPreferences(data) {
+      return data.keys().hasAll(['selectedGenres', 'selectedKeywords', 'ageRange', 'mbti', 'bloodType', 'readingPurpose', 'updatedAt'])
+        && data.keys().hasOnly(['selectedGenres', 'selectedKeywords', 'ageRange', 'mbti', 'bloodType', 'readingPurpose', 'readingMood', 'updatedAt'])
+        && isValidStringList(data.selectedGenres, 10)
+        && isValidStringList(data.selectedKeywords, 10)
+        && data.ageRange is string && data.ageRange.size() <= 40
+        && data.mbti is string && data.mbti.size() <= 10
+        && data.bloodType is string && data.bloodType.size() <= 10
+        && data.readingPurpose is string && data.readingPurpose.size() <= 150
+        && (!('readingMood' in data) || (data.readingMood is string && data.readingMood.size() <= 150))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecommendation(data) {
+      return data.keys().hasAll(['createdAt', 'selectedKeywords', 'selectedGenres', 'readingProfile', 'recommendedBooks', 'recommendationSummary', 'satisfactionRating'])
+        && data.keys().hasOnly(['createdAt', 'selectedKeywords', 'selectedGenres', 'readingProfile', 'recommendedBooks', 'recommendationSummary', 'satisfactionRating', 'fitRating', 'bookRatings', 'isSampleCatalog'])
+        && data.createdAt is timestamp
+        && isValidStringList(data.selectedKeywords, 10)
+        && isValidStringList(data.selectedGenres, 10)
+        && data.readingProfile is map
+        && data.recommendedBooks is list && data.recommendedBooks.size() <= 5 && (data.recommendedBooks.size() == 0 || data.recommendedBooks[0] is map)
+        && data.recommendationSummary is string && data.recommendationSummary.size() <= 2000
+        && data.satisfactionRating is number && data.satisfactionRating >= 0 && data.satisfactionRating <= 5
+        && (!('fitRating' in data) || (data.fitRating is number && data.fitRating >= 0 && data.fitRating <= 5))
+        && (!('bookRatings' in data) || (data.bookRatings is map && data.bookRatings.size() <= 10))
+        && (!('isSampleCatalog' in data) || data.isSampleCatalog is bool);
+    }
+
+    function isValidFavorite(data) {
+      return data.keys().hasAll(['itemId', 'title', 'author', 'publisher', 'coverImage', 'productUrl', 'createdAt'])
+        && data.keys().hasOnly(['itemId', 'title', 'author', 'publisher', 'coverImage', 'productUrl', 'price', 'rating', 'genres', 'createdAt'])
+        && isValidId(data.itemId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.author is string && data.author.size() <= 120
+        && data.publisher is string && data.publisher.size() <= 120
+        && data.coverImage is string && data.coverImage.size() <= 500
+        && data.productUrl is string && data.productUrl.size() <= 500
+        && (!('price' in data) || (data.price is number && data.price >= 0))
+        && (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 10))
+        && (!('genres' in data) || isValidStringList(data.genres, 10))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReadingProfile(data) {
+      return data.keys().hasAll(['profileName', 'profileDescription', 'preferredGenres', 'preferredKeywords', 'createdAt'])
+        && data.keys().hasOnly(['profileName', 'profileDescription', 'preferredGenres', 'preferredKeywords', 'tagline', 'readingDirection', 'createdAt'])
+        && data.profileName is string && data.profileName.size() >= 1 && data.profileName.size() <= 100
+        && data.profileDescription is string && data.profileDescription.size() >= 1 && data.profileDescription.size() <= 2000
+        && isValidStringList(data.preferredGenres, 10)
+        && isValidStringList(data.preferredKeywords, 10)
+        && (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 300))
+        && (!('readingDirection' in data) || (data.readingDirection is string && data.readingDirection.size() <= 1000))
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid) && isValidId(uid);
+      allow list: if false;
+      allow create: if isOwner(uid)
+        && isValidId(uid)
+        && isValidUser(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(uid)
+        && isValidId(uid)
+        && isValidUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'profileImage', 'updatedAt']);
+      allow delete: if isOwner(uid) && isValidId(uid);
+
+      match /preferences/{prefId} {
+        allow get: if isOwner(uid) && isValidId(uid) && prefId == 'current' && userExists(uid);
+        allow list: if isOwner(uid) && isValidId(uid);
+        allow create: if isOwner(uid)
+          && isValidId(uid)
+          && prefId == 'current'
+          && isValidPreferences(incoming())
+          && incoming().updatedAt == request.time
+          && userExists(uid);
+        allow update: if isOwner(uid)
+          && isValidId(uid)
+          && prefId == 'current'
+          && isValidPreferences(incoming())
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['selectedGenres', 'selectedKeywords', 'ageRange', 'mbti', 'bloodType', 'readingPurpose', 'readingMood', 'updatedAt'])
+          && userExists(uid);
+        allow delete: if isOwner(uid) && isValidId(uid) && prefId == 'current';
+      }
+
+      match /recommendations/{recommendationId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(recommendationId) && userExists(uid);
+        allow list: if isOwner(uid) && isValidId(uid);
+        allow create: if isOwner(uid)
+          && isValidId(uid)
+          && isValidId(recommendationId)
+          && isValidRecommendation(incoming())
+          && incoming().createdAt == request.time
+          && userExists(uid);
+        allow update: if isOwner(uid)
+          && isValidId(uid)
+          && isValidId(recommendationId)
+          && isValidRecommendation(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['satisfactionRating', 'fitRating', 'bookRatings'])
+          && userExists(uid);
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(recommendationId);
+      }
+
+      match /favorites/{favoriteId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(favoriteId) && userExists(uid);
+        allow list: if isOwner(uid) && isValidId(uid);
+        allow create: if isOwner(uid)
+          && isValidId(uid)
+          && isValidId(favoriteId)
+          && isValidFavorite(incoming())
+          && incoming().createdAt == request.time
+          && userExists(uid);
+        allow update: if false;
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(favoriteId);
+      }
+
+      match /readingProfiles/{profileId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(profileId) && userExists(uid);
+        allow list: if isOwner(uid) && isValidId(uid);
+        allow create: if isOwner(uid)
+          && isValidId(uid)
+          && isValidId(profileId)
+          && isValidReadingProfile(incoming())
+          && incoming().createdAt == request.time
+          && userExists(uid);
+        allow update: if false;
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(profileId);
+      }
+    }
+  }
+}

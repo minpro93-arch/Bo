@@ -1,0 +1,288 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated Book Balance user profile",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "User display name"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "User email address"
+        },
+        "profileImage": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Profile photo URL"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["displayName", "email", "profileImage", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Current reading taste preferences for a user",
+      "type": "object",
+      "properties": {
+        "selectedGenres": {
+          "type": "array",
+          "description": "Up to 10 selected book genres"
+        },
+        "selectedKeywords": {
+          "type": "array",
+          "description": "Up to 10 interest keywords"
+        },
+        "ageRange": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional age group"
+        },
+        "mbti": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Optional MBTI type"
+        },
+        "bloodType": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Optional blood type"
+        },
+        "readingPurpose": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Optional reading purpose"
+        },
+        "readingMood": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Optional preferred reading mood"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "selectedGenres",
+        "selectedKeywords",
+        "ageRange",
+        "mbti",
+        "bloodType",
+        "readingPurpose",
+        "updatedAt"
+      ]
+    },
+    "RecommendationRecord": {
+      "title": "RecommendationRecord",
+      "description": "Saved Gemini AI recommendation session",
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "selectedKeywords": {
+          "type": "array",
+          "description": "Keywords selected at recommendation time"
+        },
+        "selectedGenres": {
+          "type": "array",
+          "description": "Genres selected at recommendation time"
+        },
+        "readingProfile": {
+          "type": "object",
+          "description": "Reading taste summary and profile snapshot"
+        },
+        "recommendedBooks": {
+          "type": "array",
+          "description": "Up to 5 recommended books"
+        },
+        "recommendationSummary": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Summary of the recommendation"
+        },
+        "satisfactionRating": {
+          "type": "number",
+          "description": "User satisfaction rating 0 to 5"
+        },
+        "fitRating": {
+          "type": "number",
+          "description": "User taste fit rating 0 to 5"
+        },
+        "bookRatings": {
+          "type": "object",
+          "description": "Per-book satisfaction ratings (1 to 5) keyed by book ID"
+        },
+        "isSampleCatalog": {
+          "type": "boolean",
+          "description": "Whether sample catalog was used"
+        }
+      },
+      "required": [
+        "createdAt",
+        "selectedKeywords",
+        "selectedGenres",
+        "readingProfile",
+        "recommendedBooks",
+        "recommendationSummary",
+        "satisfactionRating"
+      ]
+    },
+    "FavoriteBook": {
+      "title": "FavoriteBook",
+      "description": "User wishlisted book in My Library",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Book catalog or YES24 item ID"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Book title"
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Book author"
+        },
+        "publisher": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Book publisher"
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Cover image URL"
+        },
+        "productUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "YES24 product detail URL"
+        },
+        "price": {
+          "type": "number",
+          "description": "Sale price"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Book rating"
+        },
+        "genres": {
+          "type": "array",
+          "description": "Book genres"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": [
+        "itemId",
+        "title",
+        "author",
+        "publisher",
+        "coverImage",
+        "productUrl",
+        "createdAt"
+      ]
+    },
+    "ReadingProfileResult": {
+      "title": "ReadingProfileResult",
+      "description": "AI-generated reading taste type profile",
+      "type": "object",
+      "properties": {
+        "profileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Reading taste type name"
+        },
+        "profileDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Detailed reading taste type description"
+        },
+        "preferredGenres": {
+          "type": "array",
+          "description": "Recommended genres"
+        },
+        "preferredKeywords": {
+          "type": "array",
+          "description": "Recommended keywords"
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Short tagline"
+        },
+        "readingDirection": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Recommended reading direction"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": [
+        "profileName",
+        "profileDescription",
+        "preferredGenres",
+        "preferredKeywords",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user profile document keyed by Firebase Auth UID"
+    },
+    "/users/{uid}/preferences/current": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User's active reading taste preference settings"
+    },
+    "/users/{uid}/recommendations/{recommendationId}": {
+      "schema": { "$ref": "#/entities/RecommendationRecord" },
+      "description": "User's personalized recommendation history records"
+    },
+    "/users/{uid}/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/FavoriteBook" },
+      "description": "User's wishlisted books in My Library"
+    },
+    "/users/{uid}/readingProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/ReadingProfileResult" },
+      "description": "User's AI-generated reading taste type results"
+    }
+  }
+}
