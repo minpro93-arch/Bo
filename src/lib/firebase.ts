@@ -6,10 +6,19 @@ import {
   setPersistence,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCrTxGo9_sKTvR_JOoyk0fLR_Fkonyos8M",
+  authDomain: "sport-ai-24207.firebaseapp.com",
+  projectId: "sport-ai-24207",
+  storageBucket: "sport-ai-24207.firebasestorage.app",
+  messagingSenderId: "258058870161",
+  appId: "1:258058870161:web:50eb3d8c0354f5537b4e30",
+  measurementId: "G-2BQDZNRRTT"
+};
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app, "(default)");
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
